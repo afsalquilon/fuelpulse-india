@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuelpulse-india-v2';
+const CACHE_NAME = 'fuelpulse-india-v5';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
