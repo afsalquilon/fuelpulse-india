@@ -17,6 +17,22 @@
     }
   </script>
 
+  <!-- Tailwind CSS CDN with Class-Based Dark Mode -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -5480,6 +5496,29 @@ self.addEventListener('fetch', e => e.respondWith(fetch(e.request).then(r => { c
         showToast('Downloaded genuine 512×512 PNG (icon-512.png)! Upload it to your GitHub repo.', 'success');
       }, 'image/png');
     }
+
+    function importFromJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.vehicles) || parsed.vehicles.length === 0) {
+            showToast('Invalid backup file: no vehicles found.', 'error');
+            return;
+          }
+          const defaults = createInitialSampleState();
+          appState = {
+            ...defaults,
+            ...parsed,
+            oilChanges: Array.isArray(parsed.oilChanges) ? parsed.oilChanges : [],
+            profile: { ...defaults.profile, ...(parsed.profile || {}) }
+          };
+          saveState();
+          applyTheme();
+          renderAll();
+          showToast('JSON backup restored successfully!', 'success');
         } catch (err) {
           showToast('Failed to parse JSON file.', 'error');
         }
