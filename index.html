@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FuelPulse India" />
   <meta name="description" content="Smart Fuel, Speedometer, GPS Distance, Engine Oil & Mileage Tracker PWA for Indian Scooter, Bike & Car owners." />
-  <link rel="manifest" id="pwa-manifest-link" />
+  <link rel="manifest" id="pwa-manifest-link" href="./manifest.json" />
   <title>FuelPulse India — Smart Fuel, GPS &amp; Engine Oil Tracker PWA</title>
 
   <!-- Google Fonts: Inter & JetBrains Mono for odometer/gauge digits -->
@@ -1497,8 +1497,8 @@
               <i data-lucide="copy" class="w-3 h-3"></i> Copy
             </button>
           </div>
-          <pre id="pwa-sw-code" class="p-3 rounded-xl bg-slate-950 text-sky-300 font-mono text-[11px] overflow-x-auto border border-slate-800">const CACHE_NAME = 'fuelpulse-india-v5';
-const ASSETS = ['./', './index.html'];
+          <pre id="pwa-sw-code" class="p-3 rounded-xl bg-slate-950 text-sky-300 font-mono text-[11px] overflow-x-auto border border-slate-800">const CACHE_NAME = 'fuelpulse-india-v6';
+const ASSETS = ['./', './index.html', './manifest.json'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE_NAME).then(cache => cache.put(e.request, c)); return r; }).catch(() => caches.match(e.request))));</pre>
@@ -5574,10 +5574,10 @@ self.addEventListener('fetch', e => e.respondWith(fetch(e.request).then(r => { c
         if (!isStandardHttp) {
           attachBlobManifest(manifestLink);
         } else {
-          fetch('./manifest.json', { method: 'HEAD' })
+          fetch('./manifest.json')
             .then((res) => {
               if (res.ok) {
-                manifestLink.href = './manifest.json';
+                manifestLink.setAttribute('href', './manifest.json');
               } else {
                 attachBlobManifest(manifestLink);
               }
@@ -5587,13 +5587,7 @@ self.addEventListener('fetch', e => e.respondWith(fetch(e.request).then(r => { c
       }
 
       if ('serviceWorker' in navigator && isStandardHttp) {
-        fetch('./sw.js', { method: 'HEAD' })
-          .then((res) => {
-            if (res.ok) {
-              navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
-          })
-          .catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
